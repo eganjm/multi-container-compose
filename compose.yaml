@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  quotes-ui:
+    image: nginx:alpine
+    container_name: quotes-ui
+    ports:
+      - "3000:8080"
+    networks:
+      - lab-net
+    volumes:
+      - ./quotes-ui:/usr/share/nginx/html
+    environment:
+      - NODE_ENV=production
+
+  quotes-api:
+    image: node:16-alpine
+    container_name: quotes-api
+    ports:
+      - "8080:8080"
+    networks:
+      - lab-net
+    environment:
+      - QUOTES_SERVICE=http://wiremock:8080
+    working_dir: /app
+    volumes:
+      - ./quotes-api:/app
+    command: ["node", "server.js"]
+
+  wiremock:
+    image: wiremock/wiremock
+    container_name: wiremock
+    ports:
+      - "8081:8080"
+    networks:
+      - lab-net
+    volumes:
+      - ~/stubs/mappings:/home/wiremock/mappings
+      - ~/stubs/__files:/home/wiremock/__files
+
+networks:
+  lab-net:
+    driver: bridge
+
